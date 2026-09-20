@@ -82,7 +82,7 @@ public class AiOllamaInteractionSimplification<R1 extends Elem<R1,?>, S1 extends
 		}
 		if( !( fac.isMultAssociative() ) )
 		{
-			cmdX2 = cmdX2 + " --nonAssociatve 1";
+			cmdX2 = cmdX2 + " --nonAssociative 1";
 		}
 		String cmd = cmdX2;
 		System.out.println( cmd );
