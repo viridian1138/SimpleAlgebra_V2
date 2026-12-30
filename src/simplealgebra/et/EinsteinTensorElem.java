@@ -287,6 +287,8 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 		
 		
 		final ArrayList<Z> combinedB = buildCombinedContravariantCovariantIn( b_contravariantIndices , b_covariantIndices );
+		final ArrayList<Integer> nonMatchContra = new ArrayList<Integer>();
+		final ArrayList<Integer> nonMatchCovar = new ArrayList<Integer>();
 		
 		
 		{
@@ -296,7 +298,7 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 				if( indB < 0 )
 				{
 					new_contravariantIndices.add( tstA );
-					nonMatchIndices.add( ocnt );
+					nonMatchContra.add( ocnt );
 				}
 				else
 				{
@@ -309,7 +311,7 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 					else
 					{
 						new_contravariantIndices.add( tstA );
-						nonMatchIndices.add( ocnt );
+						nonMatchContra.add( ocnt );
 					}
 				}
 				ocnt++;
@@ -324,7 +326,7 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 				if( indB < 0 )
 				{
 					new_covariantIndices.add( tstA );
-					nonMatchIndices.add( ocnt );
+					nonMatchCovar.add( ocnt );
 				}
 				else
 				{
@@ -333,7 +335,7 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 					if( indB >= b_contravariantIndices.size() )
 					{
 						new_covariantIndices.add( tstA );
-						nonMatchIndices.add( ocnt );
+						nonMatchCovar.add( ocnt );
 					}
 					else
 					{
@@ -351,7 +353,7 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 				if( !( contravariantIndices.contains( tstB ) ) && !( covariantIndices.contains( tstB ) ) )
 				{
 					new_contravariantIndices.add( tstB );
-					nonMatchIndices.add( ocnt );
+					nonMatchContra.add( ocnt );
 				}
 				ocnt++;
 			}
@@ -363,12 +365,14 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 				if( !( contravariantIndices.contains( tstB ) ) && !( covariantIndices.contains( tstB ) ) )
 				{
 					new_covariantIndices.add( tstB );
-					nonMatchIndices.add( ocnt );
+					nonMatchCovar.add( ocnt );
 				}
 				ocnt++;
 			}
 		}
 		
+		nonMatchIndices.addAll( nonMatchContra );
+		nonMatchIndices.addAll( nonMatchCovar );
 		
 	}
 	
@@ -946,6 +950,8 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 		final ArrayList<Z> covar = new ArrayList<Z>();
 		
 		final ArrayList<Integer> coI = new ArrayList<Integer>();
+		final ArrayList<Integer> redContra = new ArrayList<Integer>();
+		final ArrayList<Integer> redCovar = new ArrayList<Integer>();
 		
 		int cnt = 0;
 		for( final Z nxt : contravariantIndices )
@@ -954,6 +960,10 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 			{
 				contravar.add( nxt );
 				coI.add( cnt );
+			}
+			else
+			{
+				redContra.add( cnt );
 			}
 			cnt++;
 		}
@@ -964,6 +974,10 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 			{
 				covar.add( nxt );
 				coI.add( cnt );
+			}
+			else
+			{
+				redCovar.add( cnt );
 			}
 			cnt++;
 		}
@@ -976,6 +990,20 @@ public class EinsteinTensorElem<Z extends Object, R extends Elem<R,?>, S extends
 		{
 			final ArrayList<BigInteger> elA = ii.getKey();
 			final R val = ii.getValue();
+			
+			boolean match = true;
+			for( int j = 0 ; j < redContra.size() ; j++ )
+			{
+				if( !( elA.get( redContra.get( j ) ).equals( elA.get( redCovar.get( j ) ) ) ) )
+				{
+					match = false;
+					break;
+				}
+			}
+			if( !( match ) )
+			{
+				continue;
+			}
 			
 			final ArrayList<BigInteger> elB = new ArrayList<BigInteger>();
 			
